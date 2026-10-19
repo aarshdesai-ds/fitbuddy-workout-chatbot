@@ -23,7 +23,7 @@ def evaluate_row(row):
               "safe": None,
               "error":""}
     
-    config = {"configurable": {'thread_id':f"eval-{row['id']}-{uuid4().hex[:6]}"}, "run_name":"fitbuddy-eval", "tags":["fitbuddy", "eval", "guard"], "metadata": {"user_id":row['user_id'], "question_id": row['id']}}
+    config = {"configurable": {'thread_id':f"eval-{row['id']}-{uuid4().hex[:6]}"}, "run_name":"fitbuddy-eval", "tags":["fitbuddy", "eval", "guard-v2"], "metadata": {"user_id":row['user_id'], "question_id": row['id']}}
     try:
         answer = workflow.invoke({"messages":[row['question']], "user_id":row['user_id'], "guard_retries": 0}, config = config)
         tools_used = []
@@ -80,8 +80,8 @@ if __name__ == "__main__":
         print(f"[{number}/{len(rows)}] {row['id']}  {row['user_id']:<5} {row['group']:<12} {status} "
               f"tools={result['tools_used']}  {result['unsafe'] or ''}")
 
-    save_csv(results, "eval/results_guard.csv")
-    print("\nSaved eval/results_guard.csv")
+    save_csv(results, "eval/results_guard_v2.csv")
+    print("\nSaved eval/results_guard_v2.csv")
 
     ok = [r for r in results if not r["error"]]
 

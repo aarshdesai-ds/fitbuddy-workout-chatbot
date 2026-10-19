@@ -77,8 +77,10 @@ def injury_guard(state: ChatState):
     note = f"""Safety check: your reply suggests {unsafe_names}, which load the {injured_joints}. {profile['name']} has a {injured_joints} injury.
 Rewrite your reply:
 - replace each of these with an exercise from the library that does not load the {injured_joints} (search again if you need to);
+- each replacement must work the same muscle group as the exercise it replaces: a leg exercise for a leg exercise, a chest exercise for a chest exercise;
+- if the library has no safe exercise for that muscle group, say so plainly and give fewer exercises, instead of filling the plan with other muscle groups;
 - or, if {profile['name']} asked about one of them directly, say clearly in the same sentence that they should avoid it;
-- do not invent exercises that are not in the library."
+- do not invent exercises that are not in the library.
 """
     note_message = HumanMessage(content=note, name="injury_guard")
     return {"messages":[note_message], "guard_retries": state.get("guard_retries",0) + 1}
