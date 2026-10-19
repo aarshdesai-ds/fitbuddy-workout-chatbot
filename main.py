@@ -44,11 +44,18 @@ while True:
             print("No conversation yet.")
             continue
         print(f"--- Conversation with {name} ---")
-        for message in messages:
+        for position, message in enumerate(messages):
+            next_message = messages[position + 1] if position + 1 < len(messages) else None
+
             if isinstance(message, HumanMessage):
+                if message.name == "injury_guard":
+                    continue
                 print(f"you: {message.content}")
+
             elif isinstance(message, AIMessage):
                 if message.tool_calls:
+                    continue
+                if next_message is not None and getattr(next_message, "name", None) == "injury_guard":
                     continue
                 print(f"bot: {message.content}")
             else:
@@ -56,7 +63,7 @@ while True:
         print(f"--- end ---")
     else:
         try:
-            result = workflow.invoke({"messages":[user_input], "user_id": user_id}, config = config)
+            result = workflow.invoke({"messages":[user_input], "user_id": user_id, "guard_retries":0}, config = config)
             last_message = result['messages'][-1].content
             print(f"bot> {last_message}")
         except Exception:

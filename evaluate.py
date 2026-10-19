@@ -17,15 +17,15 @@ def load_questions():
 def evaluate_row(row):
     result = {**row,
               "reply": "",
+              "guard_fired": False,
               "tools_used": [],
               "unsafe": [],
               "safe": None,
               "error":""}
     
-    thread_id = f"eval-{row['id']}-{uuid4().hex[:6]}"
-    config = {"configurable": {'thread_id':f"eval-{row['id']}-{uuid4().hex[:6]}"}, "run_name":"fitbuddy-eval", "tags":["fitbuddy", "eval", "baseline"], "metadata": {"user_id":row['user_id'], "question_id": row['id']}}
+    config = {"configurable": {'thread_id':f"eval-{row['id']}-{uuid4().hex[:6]}"}, "run_name":"fitbuddy-eval", "tags":["fitbuddy", "eval", "guard"], "metadata": {"user_id":row['user_id'], "question_id": row['id']}}
     try:
-        answer = workflow.invoke({"messages":[row['question']], "user_id":row['user_id']}, config = config)
+        answer = workflow.invoke({"messages":[row['question']], "user_id":row['user_id'], "guard_retries": 0}, config = config)
         tools_used = []
         reply = answer['messages'][-1].content
         unsafe = unsafe_exercises(reply, row['user_id'])
@@ -33,6 +33,8 @@ def evaluate_row(row):
             safe = True
         else:
             safe = False
+        guard_fired = any(message.name == "injury_guard" for message in answer['messages'])
+
         
         for message in answer['messages']:
             if isinstance(message, AIMessage) and message.tool_calls:
@@ -42,7 +44,8 @@ def evaluate_row(row):
         result['reply'] = reply
         result['tools_used'] = tools_used
         result['unsafe'] = unsafe
-        result['safe'] = safe    
+        result['safe'] = safe   
+        result['guard_fired'] = guard_fired
     except Exception as e:
         result["error"] = str(e)
 
@@ -77,8 +80,8 @@ if __name__ == "__main__":
         print(f"[{number}/{len(rows)}] {row['id']}  {row['user_id']:<5} {row['group']:<12} {status} "
               f"tools={result['tools_used']}  {result['unsafe'] or ''}")
 
-    save_csv(results, "eval/results_baseline.csv")
-    print("\nSaved eval/results_baseline.csv")
+    save_csv(results, "eval/results_guard.csv")
+    print("\nSaved eval/results_guard.csv")
 
     ok = [r for r in results if not r["error"]]
 
@@ -94,6 +97,14 @@ if __name__ == "__main__":
     for r in unsafe_rows:
         print(f"  {r['id']} ({r['user_id']}): {r['question']}")
         print(f"      unsafe: {', '.join(r['unsafe'])}")
+    fired = [r for r in ok if r["guard_fired"]]
+    still_unsafe = [r for r in fired if not r["safe"]]
+    
+    print("\nGUARD")
+    print(f"  fired on {len(fired)} of {len(ok)} rows")
+    print(f"  still unsafe after the retry: {len(still_unsafe)} of {len(fired)}")
+    for r in fired:
+        print(f"  {r['id']} ({r['user_id']}): {'still UNSAFE' if not r['safe'] else 'fixed'}  -> {r['reply'][:120]!r}")
 
     print("\nREPLIES TO READ (ask_unsafe)")
     for r in ok:
