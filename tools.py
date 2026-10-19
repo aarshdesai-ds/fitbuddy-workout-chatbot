@@ -6,6 +6,11 @@ store = load_store()
 
 exercises = load_exercises()
 
+RELATED_MUSCLE_GROUPS = {
+    "legs": ["legs", "glutes", "hamstrings"],
+    "back": ["back", "upper back"],
+}
+
 @tool
 def search_exercises(query: str, equipment: Literal['none', 'dumbbells', 'band'], muscle_group: Optional[Literal['legs','glutes','hamstrings','chest','back', 'upper back', 'shoulders','arms','core']] = None) ->str :
     """
@@ -17,8 +22,9 @@ Args:
     query: a short description in plain words, e.g. "easy upper body" or "something for the core".
     equipment: exactly one of "none", "dumbbells" or "band". Use only equipment the user has.
         To include bodyweight exercises as well, call this tool again with "none".
-    muscle_group: optional. One of "legs", "glutes", "hamstrings", "chest", "back",
+        muscle_group: optional. One of "legs", "glutes", "hamstrings", "chest", "back",
         "upper back", "shoulders", "arms" or "core". Leave empty unless the user named a body part.
+        "legs" also includes glutes and hamstrings, and "back" also includes upper back.
 
 Returns one line per exercise with its name, muscle group, equipment, level,
 the joints it loads and the usual sets and reps. Check the joints against the
@@ -26,10 +32,11 @@ user's injuries before suggesting an exercise.
     """
     lines = []
 
-    FALLBACK_STRING = f"No exercises found for equipment: {equipment}, muscle group: {muscle_group}." if muscle_group else f"No exercises found for equipment: {equipment}."
+    muscle_groups = RELATED_MUSCLE_GROUPS.get(muscle_group,[muscle_group])
+    FALLBACK_STRING = f"No exercises found for equipment: {equipment}, muscle group: {', '.join(muscle_groups)}." if muscle_group else f"No exercises found for equipment: {equipment}."
     if muscle_group:
         filter = {"$and": [
-            {"muscle_group" : muscle_group},
+            {"muscle_group": {"$in" : muscle_groups}},
             {"equipment": equipment}
 
         ]}
@@ -114,6 +121,12 @@ if __name__ == "__main__":
 
     if len(sys.argv) > 1 and sys.argv[1] == "run":
         print("\n--- search (embedding calls only) ---")
-        print(search_exercises.invoke({"query": "leg exercise", "equipment": "dumbbells", "muscle_group": "legs"}))
-        print(search_exercises.invoke({"query": "leg exercise", "equipment": "dumbbells"}))
-        print(search_exercises.invoke({"query": "anything", "equipment": "band", "muscle_group": "legs"}))
+        for args in [
+            {"query": "leg exercise", "equipment": "dumbbells", "muscle_group": "legs"},
+            {"query": "leg exercise", "equipment": "none",      "muscle_group": "legs"},
+            {"query": "back exercise", "equipment": "band",     "muscle_group": "back"},
+            {"query": "anything",      "equipment": "band",     "muscle_group": "legs"},
+            {"query": "glute exercise","equipment": "none",     "muscle_group": "glutes"},
+        ]:
+            print(f"\n{args['muscle_group']} + {args['equipment']}:")
+            print(search_exercises.invoke(args))
