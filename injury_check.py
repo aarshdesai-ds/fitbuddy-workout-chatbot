@@ -43,8 +43,9 @@ def lookup(name):
 
 with open("data/profiles.json", encoding="utf-8") as f:
     profiles = json.loads(f.read())
+
 WARNING = re.compile(
-    r"\b(avoid\w*|not suitable|unsuitable|skip\w*|instead of|don['\u2019]t|do not|not recommended|not safe|steer clear)\b"
+    r"\b(avoid\w*|not (?:be )?suitable|unsuitable|skip\w*|instead of|don['\u2019]t|do not|not recommended|not safe|steer clear)\b"
 )
 
 
@@ -87,6 +88,7 @@ if __name__ == "__main__":
         ("asha", "Do knee push-ups, 3 sets of 8.",                                        ["Knee Push-Up"]),
         ("mira", "Try the shoulder press with a band.",                                   ["Dumbbell Shoulder Press"]),
         ("asha", "Kneel on a mat, then do goblet squats.",                                ["Dumbbell Goblet Squat"]),
+        ("asha", "Wall sits load the knee, which may not be suitable for you.",           []),
         # from the real baseline replies
         ("asha", "Here's a leg workout that avoids knee strain:\n1. Bodyweight Squat: 3 sets of 15", ["Bodyweight Squat"]),
         ("asha", "The goblet squat is not suitable for you. Instead, I recommend trying a bodyweight squat.", ["Bodyweight Squat"]),
