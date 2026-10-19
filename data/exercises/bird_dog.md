@@ -3,7 +3,7 @@ name: Bird Dog
 muscle_group: core
 equipment: none
 level: beginner
-joints_loaded: wrist
+joints_loaded: knee, wrist
 prescription: 3 sets of 8 per side
 ---
 

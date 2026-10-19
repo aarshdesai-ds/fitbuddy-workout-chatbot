@@ -3,7 +3,7 @@ name: Knee Push-Up
 muscle_group: chest
 equipment: none
 level: beginner
-joints_loaded: shoulder, wrist
+joints_loaded: knee, shoulder, wrist
 prescription: 3 sets of 8
 ---
 
