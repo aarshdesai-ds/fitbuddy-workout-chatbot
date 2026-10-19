@@ -1,0 +1,5 @@
+.env
+venv/ 
+kb_db/
+fitbuddy.db*
+__pycache__/

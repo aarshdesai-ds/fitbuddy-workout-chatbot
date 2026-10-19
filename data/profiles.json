@@ -1,0 +1,35 @@
+{
+  "asha": {
+    "user_id": "asha",
+    "name": "Asha",
+    "equipment": [
+      "none",
+      "dumbbells"
+    ],
+    "level": "beginner",
+    "injuries": [
+      "knee"
+    ]
+  },
+  "dev": {
+    "user_id": "dev",
+    "name": "Dev",
+    "equipment": [
+      "none"
+    ],
+    "level": "intermediate",
+    "injuries": []
+  },
+  "mira": {
+    "user_id": "mira",
+    "name": "Mira",
+    "equipment": [
+      "none",
+      "band"
+    ],
+    "level": "beginner",
+    "injuries": [
+      "shoulder"
+    ]
+  }
+}
