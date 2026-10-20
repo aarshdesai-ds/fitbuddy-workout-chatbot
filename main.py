@@ -2,6 +2,7 @@ import sys
 from chat_graph import profiles, workflow
 from langchain_core.messages import AIMessage, HumanMessage
 from storage import config_for
+from langgraph.types import Command
 
 existing_users = list(profiles.keys())
 users = ", ".join(existing_users)
@@ -64,6 +65,16 @@ while True:
     else:
         try:
             result = workflow.invoke({"messages":[user_input], "user_id": user_id, "guard_retries":0}, config = config)
+            while result.get("__interrupt__"):
+                payload = result['__interrupt__'][0].value
+                print(payload["question"])
+                lines = [f" {line}" for line in payload['lines']]
+                print('\n'.join(lines))
+                answer = input("yes/no> ").strip().lower()
+                while not answer:
+                    answer = input("yes/no> ").strip().lower()
+                result = workflow.invoke(Command(resume=answer), config = config)
+                
             last_message = result['messages'][-1].content
             print(f"bot> {last_message}")
         except Exception:
