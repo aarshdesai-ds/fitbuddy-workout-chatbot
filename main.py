@@ -1,8 +1,10 @@
 import sys
-from fitbuddy.graph.chat_graph import profiles, workflow
+
 from langchain_core.messages import AIMessage, HumanMessage
-from fitbuddy.graph.storage import config_for
 from langgraph.types import Command
+
+from fitbuddy.graph.chat_graph import profiles, workflow
+from fitbuddy.graph.storage import config_for
 
 existing_users = list(profiles.keys())
 users = ", ".join(existing_users)
@@ -24,7 +26,7 @@ else:
             equipment =  ', '.join(profile['equipment']) if profile['equipment'] else "none"
             level = profile['level']
             injuries_list = profile['injuries']
-            injuries = ", ".join(injuries_list) if injuries_list else "none"              
+            injuries = ", ".join(injuries_list) if injuries_list else "none"
             print(f"FitBuddy for {name} (equipment: {equipment} | level: {level} | injuries: {injuries})")
             print("Type 'history' to see the conversation, 'exit' to quit.")
 
@@ -61,7 +63,7 @@ while True:
                 print(f"bot: {message.content}")
             else:
                 continue
-        print(f"--- end ---")
+        print("--- end ---")
     else:
         try:
             result = workflow.invoke({"messages":[user_input], "user_id": user_id, "guard_retries":0}, config = config)
@@ -74,13 +76,12 @@ while True:
                 while not answer:
                     answer = input("yes/no> ").strip().lower()
                 result = workflow.invoke(Command(resume=answer), config = config)
-                
+
             last_message = result['messages'][-1].content
             print(f"bot> {last_message}")
         except Exception:
             print("bot> Sorry, something went wrong...")
 
 
-            
-         
-      
+
+

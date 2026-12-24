@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+
 from fitbuddy.ingestion.loader import load_exercises
 from fitbuddy.vectordb.vector_store import build_store
 

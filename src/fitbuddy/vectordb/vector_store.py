@@ -1,6 +1,7 @@
-from langchain_openai import OpenAIEmbeddings
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
+from langchain_openai import OpenAIEmbeddings
+
 from fitbuddy.ingestion.loader import load_exercises
 from fitbuddy.utils.config import config as app_config
 

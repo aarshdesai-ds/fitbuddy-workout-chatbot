@@ -1,7 +1,7 @@
-from fitbuddy.ingestion.loader import load_exercises
-from fitbuddy.vectordb.vector_store import build_store
 import json
 import re
+
+from fitbuddy.ingestion.loader import load_exercises
 from fitbuddy.utils.config import config as app_config
 
 EXERCISE_PHRASES = {

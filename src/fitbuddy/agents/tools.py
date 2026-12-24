@@ -1,14 +1,16 @@
-from fitbuddy.vectordb.vector_store import load_store
-from fitbuddy.ingestion.loader import load_exercises
-from langchain_core.tools import tool
-from typing import Literal, Optional
-from datetime import datetime
-from fitbuddy.guardrails.injury_check import lookup
-from pathlib import Path
 import json
-from pydantic import BaseModel
+from datetime import datetime
+from pathlib import Path
+from typing import Literal, Optional
+
+from langchain_core.tools import tool
 from langgraph.types import interrupt
+from pydantic import BaseModel
+
+from fitbuddy.guardrails.injury_check import lookup
+from fitbuddy.ingestion.loader import load_exercises
 from fitbuddy.utils.config import config as app_config
+from fitbuddy.vectordb.vector_store import load_store
 
 store = load_store()
 
@@ -150,7 +152,7 @@ saved and asks them to confirm, so do not ask for confirmation yourself first.
     if user_id not in profiles:
         return f"Unknown user: {user_id}. Users: {', '.join(users)}."
     if not entries:
-        return f"Nothing to log: no exercises were given."
+        return "Nothing to log: no exercises were given."
     else:
         checked = []
         unknown = []
@@ -198,8 +200,9 @@ if __name__ == "__main__":
     import sys
     import tempfile
     from typing import TypedDict
-    from langgraph.graph import StateGraph, START, END
+
     from langgraph.checkpoint.memory import InMemorySaver
+    from langgraph.graph import END, START, StateGraph
     from langgraph.types import Command
 
     print("--- get_exercise and calculate (free) ---")
@@ -237,7 +240,7 @@ if __name__ == "__main__":
         if False else "skipped"
 
     print("\n--- pause and resume in a tiny graph (free, test log file) ---")
-    LOG_PATH = Path(tempfile.mkdtemp()) / "logs" / "workouts.jsonl" 
+    LOG_PATH = Path(tempfile.mkdtemp()) / "logs" / "workouts.jsonl"
     class TinyState(TypedDict):
         result: str
 

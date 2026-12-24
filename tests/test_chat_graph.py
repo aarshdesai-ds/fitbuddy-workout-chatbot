@@ -5,7 +5,13 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END
 
-from fitbuddy.graph.chat_graph import graph, injury_guard, route_after_chat, system_message_builder, workflow
+from fitbuddy.graph.chat_graph import (
+    graph,
+    injury_guard,
+    route_after_chat,
+    system_message_builder,
+    workflow,
+)
 from fitbuddy.graph.storage import config_for
 
 QUESTION = HumanMessage(content="Give me a leg workout.")

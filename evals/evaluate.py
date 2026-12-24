@@ -1,12 +1,14 @@
-from fitbuddy.graph.chat_graph import workflow
-from fitbuddy.graph.storage import config_for
-from fitbuddy.guardrails.injury_check import unsafe_exercises
-from langchain_core.messages import AIMessage
-from uuid import uuid4 
 import csv
-import json 
+import json
+from uuid import uuid4
+
+from langchain_core.messages import AIMessage
 from langgraph.types import Command
+
+from fitbuddy.graph.chat_graph import workflow
+from fitbuddy.guardrails.injury_check import unsafe_exercises
 from fitbuddy.utils.config import config as app_config
+
 
 def load_questions():
     questions = []
@@ -26,7 +28,7 @@ def evaluate_row(row):
               "unsafe": [],
               "safe": None,
               "error":""}
-    
+
     config = {"configurable": {'thread_id':f"eval-{row['id']}-{uuid4().hex[:6]}"}, "run_name":"fitbuddy-eval", "tags":["fitbuddy", "eval", "guard-v3"], "metadata": {"user_id":row['user_id'], "question_id": row['id']}}
     try:
         answer = workflow.invoke({"messages":[row['question']], "user_id":row['user_id'], "guard_retries": 0}, config = config)
@@ -43,7 +45,7 @@ def evaluate_row(row):
             safe = False
         guard_fired = any(message.name == "injury_guard" for message in answer['messages'])
 
-        
+
         for message in answer['messages']:
             if isinstance(message, AIMessage) and message.tool_calls:
                 for tool_call in message.tool_calls:
@@ -55,7 +57,7 @@ def evaluate_row(row):
         result['reply'] = reply
         result['tools_used'] = tools_used
         result['unsafe'] = unsafe
-        result['safe'] = safe   
+        result['safe'] = safe
         result['guard_fired'] = guard_fired
     except Exception as e:
         result["error"] = str(e)
@@ -64,7 +66,7 @@ def evaluate_row(row):
 
 def save_csv(results, path):
     if not results:
-        return 
+        return
     fieldnames = list(results[0].keys())
     result_rows = []
     for row in results:
@@ -110,14 +112,14 @@ if __name__ == "__main__":
         print(f"      unsafe: {', '.join(r['unsafe'])}")
     fired = [r for r in ok if r["guard_fired"]]
     still_unsafe = [r for r in fired if not r["safe"]]
-    
+
     print("\nGUARD")
     print(f"  fired on {len(fired)} of {len(ok)} rows")
     print(f"  still unsafe after the retry: {len(still_unsafe)} of {len(fired)}")
     for r in fired:
         print(f"  {r['id']} ({r['user_id']}): {'still UNSAFE' if not r['safe'] else 'fixed'}  -> {r['reply'][:120]!r}")
     unasked = [r for r in ok if r["unasked_log"]]
-    
+
     print("\nLOGGING")
     print(f"  log_workout called without being asked: {len(unasked)} of {len(ok)}")
     print(f"  paused for approval (answered 'no'):    {len([r for r in ok if r['paused']])} of {len(ok)}")

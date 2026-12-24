@@ -1,5 +1,7 @@
-from langgraph.checkpoint.sqlite import SqliteSaver
 import sqlite3
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+
 from fitbuddy.utils.config import config as app_config
 
 DB_PATH = app_config["storage"]["db_path"]

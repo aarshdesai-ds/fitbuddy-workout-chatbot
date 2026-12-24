@@ -1,4 +1,5 @@
 import csv
+
 from fitbuddy.guardrails.injury_check import unsafe_exercises
 from fitbuddy.utils.config import config as app_config
 

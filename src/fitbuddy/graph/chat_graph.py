@@ -1,15 +1,16 @@
-from fitbuddy.agents.tools import tools
-from typing import Literal
-from fitbuddy.guardrails.injury_check import unsafe_exercises
-from langgraph.graph import StateGraph, START, END
-from langgraph.prebuilt import ToolNode, tools_condition
-from fitbuddy.graph.storage import checkpointer
-from langgraph.graph.message import add_messages
-from typing import TypedDict, Annotated
-from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage
-from langchain_openai import ChatOpenAI
-from dotenv import load_dotenv
 import json
+from typing import Annotated, Literal, TypedDict
+
+from dotenv import load_dotenv
+from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
+from langgraph.prebuilt import ToolNode
+
+from fitbuddy.agents.tools import tools
+from fitbuddy.graph.storage import checkpointer
+from fitbuddy.guardrails.injury_check import unsafe_exercises
 from fitbuddy.utils.config import config as app_config
 
 load_dotenv()
@@ -115,7 +116,9 @@ graph.add_edge("injury_guard", "chat")
 workflow = graph.compile(checkpointer = checkpointer)
 if __name__ == "__main__":
     import sys
+
     from langchain_core.messages import AIMessage
+
     from fitbuddy.graph.storage import config_for
 
     print("--- nodes (free) ---")
