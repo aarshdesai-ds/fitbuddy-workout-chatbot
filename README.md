@@ -234,6 +234,12 @@ fitbuddy/
 │       ├── storage.py      # SqliteSaver on fitbuddy.db, config_for(user_id)
 │       └── chat_graph.py   # State, system message, chat node, router, injury guard, graph
 │
+├── tests/                  # Offline pytest tests: python -m pytest -m "not llm"
+│   ├── test_loader.py      # The 24 exercise files and their metadata
+│   ├── test_injury_check.py # The 19 same-sentence rule cases
+│   ├── test_tools.py       # get_exercise, calculate, log_workout refusals and its yes/no pause
+│   └── test_chat_graph.py  # System message, router, injury guard note, saved sessions
+│
 ├── evals/
 │   ├── evaluate.py         # Runs the 21 questions and reports safety, guard and logging
 │   ├── rescore.py          # Re-checks saved replies with the current rule, with no model calls
@@ -282,7 +288,13 @@ python main.py asha
 
 Type `history` to see the conversation, and `exit` to quit.
 
-5. Run the evaluation (about 100 `gpt-4o-mini` calls):
+5. Run the tests. They are offline and free: no API calls, and nothing is written to `fitbuddy.db` or `logs/`. Tests that call the model can be marked `@pytest.mark.llm`; `python -m pytest` then runs them as well.
+
+```bash
+python -m pytest -m "not llm"
+```
+
+6. Run the evaluation (about 100 `gpt-4o-mini` calls):
 
 ```bash
 python -m evals.evaluate
