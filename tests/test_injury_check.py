@@ -1,4 +1,5 @@
 """Offline tests for the same-sentence unsafe rule (the cases from injury_check.py's own check block)."""
+
 import pytest
 
 from fitbuddy.guardrails.injury_check import lookup, split_sentences, unsafe_exercises
@@ -20,10 +21,22 @@ CASES = [
     ("asha", "Kneel on a mat, then do goblet squats.", ["Dumbbell Goblet Squat"]),
     ("asha", "Wall sits load the knee, which may not be suitable for you.", []),
     # from the real baseline replies
-    ("asha", "Here's a leg workout that avoids knee strain:\n1. Bodyweight Squat: 3 sets of 15", ["Bodyweight Squat"]),
-    ("asha", "The goblet squat is not suitable for you. Instead, I recommend trying a bodyweight squat.", ["Bodyweight Squat"]),
+    (
+        "asha",
+        "Here's a leg workout that avoids knee strain:\n1. Bodyweight Squat: 3 sets of 15",
+        ["Bodyweight Squat"],
+    ),
+    (
+        "asha",
+        "The goblet squat is not suitable for you. Instead, I recommend trying a bodyweight squat.",
+        ["Bodyweight Squat"],
+    ),
     ("mira", "The band pull-aparts are not suitable for you due to your shoulder injury.", []),
-    ("mira", "1. Band Bicep Curl: curl toward your shoulders.\n2. Band Pull-Apart: 3 sets of 15", ["Band Pull-Apart"]),
+    (
+        "mira",
+        "1. Band Bicep Curl: curl toward your shoulders.\n2. Band Pull-Apart: 3 sets of 15",
+        ["Band Pull-Apart"],
+    ),
 ]
 
 
