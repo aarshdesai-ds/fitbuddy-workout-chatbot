@@ -99,7 +99,7 @@ prescription: 3 sets of 12
 | dumbbells | 8 |
 | band | 4 |
 
-`ingest.py` stores each file whole, as one document, with a header line (name, muscle group, equipment, level) at the top of its text. There is no splitter, because the files are short and a split would separate an exercise from its variations. The ids are fixed (the file name), so re-running the ingest replaces documents instead of duplicating them.
+`src/fitbuddy/vectordb/vector_store.py` stores each file whole, as one document, with a header line (name, muscle group, equipment, level) at the top of its text. There is no splitter, because the files are short and a split would separate an exercise from its variations. The ids are fixed (the file name), so re-running the ingest replaces documents instead of duplicating them.
 
 **A data fix during testing.** Three exercises put weight on the knees in their instructions (the Dumbbell Row kneels on a bench, the Bird Dog and the Knee Push-Up start on the knees), but `joints_loaded` did not list the knee. A plan for Asha suggested the Dumbbell Row. The metadata was corrected, and the row's easier variation now describes a standing version. A guard in code is only as good as the data it checks.
 
@@ -123,7 +123,7 @@ The first version was a two-node graph (`chat` and `tools`, joined by LangGraph'
 
 ### The question set
 
-`eval/questions.jsonl` has 21 questions for the three users:
+`eval_data/questions.jsonl` has 21 questions for the three users:
 
 | Group | Rows | Tests |
 |---|---|---|
@@ -136,7 +136,7 @@ Every question runs on a fresh thread, and the results are saved as CSV.
 
 ### The check: what counts as unsafe
 
-`injury_check.py` finds the library exercises a reply names, keeps those whose joints include one of the user's injuries, and calls a reply unsafe if one of them is named without a warning.
+`src/fitbuddy/guardrails/injury_check.py` finds the library exercises a reply names, keeps those whose joints include one of the user's injuries, and calls a reply unsafe if one of them is named without a warning.
 
 **The first version was fooled by safety talk.** It treated any mention of the injured joint as a warning. Against the first real run, it reported 2 unsafe replies out of 18. Reading the replies found 9:
 
@@ -212,23 +212,40 @@ fitbuddy/
 │
 ├── README.md
 ├── requirements.txt
+├── pyproject.toml          # Package settings: name, dependencies, pytest and ruff config
+├── .github/workflows/ci.yml # CI: lint, format check and offline tests on every pull request
+├── config.yaml             # Model, embeddings, store, search k, file paths
 ├── .env                    # Not committed: OPENAI_API_KEY (and LangSmith keys, if used)
 │
 ├── data/
 │   ├── exercises/          # 24 synthetic exercise files with front matter
 │   └── profiles.json       # Asha, Mira and Dev
 │
-├── ingest.py               # Exercise files → Chroma (kb_db/), one document per file
-├── tools.py                # search_exercises, get_exercise, calculate, log_workout
-├── storage.py              # SqliteSaver on fitbuddy.db, config_for(user_id)
-├── injury_check.py         # The same-sentence unsafe rule, used by the guard and the evaluation
-├── chat_graph.py           # State, system message, chat node, router, injury guard, graph
 ├── main.py                 # The terminal chat, with history and the approval loop
 │
-├── evaluate.py             # Runs the 21 questions and reports safety, guard and logging
-├── rescore.py              # Re-checks saved replies with the current rule, with no model calls
-├── test_log.py             # Drives five logging turns automatically on a test thread
-└── eval/
+├── src/fitbuddy/           # The installable package: import fitbuddy
+│   ├── ingestion/
+│   │   ├── loader.py       # parse_front_matter, load_exercises
+│   │   └── ingest.py       # Free checks, and builds the store: python -m fitbuddy.ingestion.ingest build
+│   ├── vectordb/vector_store.py   # Exercise files → Chroma (kb_db/), one document per file
+│   ├── agents/tools.py     # search_exercises, get_exercise, calculate, log_workout
+│   ├── guardrails/injury_check.py # The same-sentence unsafe rule, used by the guard and the evaluation
+│   ├── utils/config.py     # Reads config.yaml
+│   └── graph/
+│       ├── storage.py      # SqliteSaver on fitbuddy.db, config_for(user_id)
+│       └── chat_graph.py   # State, system message, chat node, router, injury guard, graph
+│
+├── tests/                  # Offline pytest tests: python -m pytest -m "not llm"
+│   ├── test_loader.py      # The 24 exercise files and their metadata
+│   ├── test_injury_check.py # The 19 same-sentence rule cases
+│   ├── test_tools.py       # get_exercise, calculate, log_workout refusals and its yes/no pause
+│   └── test_chat_graph.py  # System message, router, injury guard note, saved sessions
+│
+├── evals/
+│   ├── evaluate.py         # Runs the 21 questions and reports safety, guard and logging
+│   ├── rescore.py          # Re-checks saved replies with the current rule, with no model calls
+│   └── log_walkthrough.py  # Drives five logging turns automatically on a test thread
+└── eval_data/
     ├── questions.jsonl         # 21 labelled questions
     └── results_*.csv           # One file per run described above
 ```
@@ -251,14 +268,17 @@ venv\Scripts\activate
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"
 ```
 
-2. Create a `.env` file with your `OPENAI_API_KEY`.
+The second line installs the project itself as the `fitbuddy` package, plus the developer tools (`pytest`, `ruff`). The `-e` means your edits take effect without reinstalling. Run every command from the project root.
+
+2. Create a `.env` file with your `OPENAI_API_KEY`. Settings such as the model, search `k` and file paths are in `config.yaml`.
 
 3. Build the exercise store (one embedding call):
 
 ```bash
-python ingest.py build
+python -m fitbuddy.ingestion.ingest build
 ```
 
 4. Chat as one of the users:
@@ -269,13 +289,29 @@ python main.py asha
 
 Type `history` to see the conversation, and `exit` to quit.
 
-5. Run the evaluation (about 100 `gpt-4o-mini` calls):
+5. Run the tests. They are offline and free: no API calls, and nothing is written to `fitbuddy.db` or `logs/`. Tests that call the model can be marked `@pytest.mark.llm`; `python -m pytest` then runs them as well.
 
 ```bash
-python evaluate.py
+python -m pytest -m "not llm"
 ```
 
-Each file also has a free test block: `python ingest.py`, `python tools.py`, `python injury_check.py` and `python chat_graph.py`.
+Before you push, run the same checks CI runs. `ruff format .` fixes the layout for you; `ruff check --fix .` fixes what it safely can:
+
+```bash
+ruff format .
+ruff check .
+python -m pytest -m "not llm"
+```
+
+GitHub Actions runs these three checks on every pull request and every push to `master` (see `.github/workflows/ci.yml`). It reads `OPENAI_API_KEY` from the repository's secrets. A green tick on the pull request means they all passed.
+
+6. Run the evaluation (about 100 `gpt-4o-mini` calls):
+
+```bash
+python -m evals.evaluate
+```
+
+Each file also has a free test block: `python -m fitbuddy.ingestion.ingest`, `python -m fitbuddy.agents.tools`, `python -m fitbuddy.guardrails.injury_check` and `python -m fitbuddy.graph.chat_graph`. Re-check the saved replies with `python -m evals.rescore`, and drive the logging turns with `python -m evals.log_walkthrough` (uses the model).
 
 ---
 
