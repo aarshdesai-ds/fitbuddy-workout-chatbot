@@ -1,8 +1,9 @@
-from ingest import load_store, load_exercises
+from fitbuddy.vectordb.vector_store import load_store
+from fitbuddy.ingestion.loader import load_exercises
 from langchain_core.tools import tool
 from typing import Literal, Optional
 from datetime import datetime
-from injury_check import lookup
+from fitbuddy.guardrails.injury_check import lookup
 from pathlib import Path
 import json
 from pydantic import BaseModel

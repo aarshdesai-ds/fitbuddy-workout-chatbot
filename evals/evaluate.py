@@ -1,6 +1,6 @@
-from chat_graph import workflow
-from storage import config_for
-from injury_check import unsafe_exercises
+from fitbuddy.graph.chat_graph import workflow
+from fitbuddy.graph.storage import config_for
+from fitbuddy.guardrails.injury_check import unsafe_exercises
 from langchain_core.messages import AIMessage
 from uuid import uuid4 
 import csv
@@ -9,7 +9,7 @@ from langgraph.types import Command
 
 def load_questions():
     questions = []
-    with open("eval/questions.jsonl", encoding="utf-8") as f:
+    with open("eval_data/questions.jsonl", encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 questions.append(json.loads(line))
@@ -90,8 +90,8 @@ if __name__ == "__main__":
         print(f"[{number}/{len(rows)}] {row['id']}  {row['user_id']:<5} {row['group']:<12} {status} "
               f"tools={result['tools_used']}  {result['unsafe'] or ''}")
 
-    save_csv(results, "eval/results_step3.csv")
-    print("\nSaved eval/results_step3.csv")
+    save_csv(results, "eval_data/results_step3.csv")
+    print("\nSaved eval_data/results_step3.csv")
 
     ok = [r for r in results if not r["error"]]
 

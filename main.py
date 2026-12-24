@@ -1,7 +1,7 @@
 import sys
-from chat_graph import profiles, workflow
+from fitbuddy.graph.chat_graph import profiles, workflow
 from langchain_core.messages import AIMessage, HumanMessage
-from storage import config_for
+from fitbuddy.graph.storage import config_for
 from langgraph.types import Command
 
 existing_users = list(profiles.keys())

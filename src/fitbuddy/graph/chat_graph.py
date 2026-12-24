@@ -1,9 +1,9 @@
-from tools import tools
+from fitbuddy.agents.tools import tools
 from typing import Literal
-from injury_check import unsafe_exercises
+from fitbuddy.guardrails.injury_check import unsafe_exercises
 from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import ToolNode, tools_condition
-from storage import checkpointer
+from fitbuddy.graph.storage import checkpointer
 from langgraph.graph.message import add_messages
 from typing import TypedDict, Annotated
 from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage
@@ -115,7 +115,7 @@ workflow = graph.compile(checkpointer = checkpointer)
 if __name__ == "__main__":
     import sys
     from langchain_core.messages import AIMessage
-    from storage import config_for
+    from fitbuddy.graph.storage import config_for
 
     print("--- nodes (free) ---")
     print(sorted(workflow.get_graph().nodes))

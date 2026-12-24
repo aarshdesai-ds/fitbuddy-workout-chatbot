@@ -3,9 +3,9 @@ from pathlib import Path
 from uuid import uuid4
 from langgraph.types import Command
 
-import tools
-from chat_graph import workflow
-from storage import config_for
+from fitbuddy.agents import tools
+from fitbuddy.graph.chat_graph import workflow
+from fitbuddy.graph.storage import config_for
 
 tools.LOG_PATH = Path(tempfile.mkdtemp()) / "logs" / "workouts.jsonl"
 

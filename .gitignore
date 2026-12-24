@@ -4,3 +4,7 @@ kb_db/
 fitbuddy.db*
 __pycache__/
 logs/
+# Python cache and pip install -e
+*.pyc
+.pytest_cache/
+*.egg-info/
