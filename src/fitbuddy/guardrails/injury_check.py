@@ -2,6 +2,7 @@ from fitbuddy.ingestion.loader import load_exercises
 from fitbuddy.vectordb.vector_store import build_store
 import json
 import re
+from fitbuddy.utils.config import config as app_config
 
 EXERCISE_PHRASES = {
     "Push-Up":                    ["push-up", "push-ups", "pushup", "pushups"],
@@ -42,7 +43,7 @@ def lookup(name):
     else:
         return joints.split(", ")
 
-with open("data/profiles.json", encoding="utf-8") as f:
+with open(app_config["data"]["profiles_path"], encoding="utf-8") as f:
     profiles = json.loads(f.read())
 
 WARNING = re.compile(

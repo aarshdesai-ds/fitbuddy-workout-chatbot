@@ -1,0 +1,32 @@
+# FitBuddy settings. Paths are relative to the project root: run every command from there.
+# The free self-check blocks at the bottom of each module keep their own test values.
+
+llm:
+  model: gpt-4o-mini
+  temperature: 0
+
+embeddings:
+  model: text-embedding-3-small
+
+vectordb:
+  collection_name: exercise_db
+  persist_directory: kb_db
+
+data:
+  exercises_folder: data/exercises
+  profiles_path: data/profiles.json
+
+retrieval:
+  k: 4                      # exercises returned by search_exercises
+
+storage:
+  db_path: fitbuddy.db      # saved conversations, one thread per user
+  log_path: logs/workouts.jsonl   # workouts saved by log_workout
+
+eval:
+  questions_path: eval_data/questions.jsonl
+  results_path: eval_data/results_step3.csv   # evaluate.py writes here (and overwrites it)
+  rescore_files:            # saved runs that rescore.py re-checks
+    - eval_data/results_baseline.csv
+    - eval_data/results_guard.csv
+    - eval_data/results_guard_v2.csv

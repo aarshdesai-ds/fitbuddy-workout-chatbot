@@ -10,13 +10,14 @@ from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
 import json
+from fitbuddy.utils.config import config as app_config
 
 load_dotenv()
 
-model = ChatOpenAI(model = "gpt-4o-mini", temperature = 0)
+model = ChatOpenAI(model = app_config["llm"]["model"], temperature = app_config["llm"]["temperature"])
 model_with_tools = model.bind_tools(tools)
 
-with open("data/profiles.json", encoding="utf-8") as f:
+with open(app_config["data"]["profiles_path"], encoding="utf-8") as f:
     profiles = json.loads(f.read())
 
 class ChatState(TypedDict):

@@ -8,12 +8,13 @@ from pathlib import Path
 import json
 from pydantic import BaseModel
 from langgraph.types import interrupt
+from fitbuddy.utils.config import config as app_config
 
 store = load_store()
 
-LOG_PATH = Path("logs/workouts.jsonl")
+LOG_PATH = Path(app_config["storage"]["log_path"])
 
-with open("data/profiles.json", encoding="utf-8") as f:
+with open(app_config["data"]["profiles_path"], encoding="utf-8") as f:
     profiles = json.loads(f.read())
 
 users = list(profiles.keys())
@@ -62,7 +63,7 @@ user's injuries before suggesting an exercise.
         ]}
     else:
         filter = {"equipment":equipment}
-    docs = store.similarity_search(query, k=4, filter=filter)
+    docs = store.similarity_search(query, k=app_config["retrieval"]["k"], filter=filter)
     if docs:
         for doc in docs:
             lines.append(f"{doc.metadata['name']} | {doc.metadata['muscle_group']} | {doc.metadata['equipment']} | {doc.metadata['level']} | joints: {doc.metadata['joints_loaded']} | {doc.metadata['prescription']}")

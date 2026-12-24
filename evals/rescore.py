@@ -1,7 +1,8 @@
 import csv
 from fitbuddy.guardrails.injury_check import unsafe_exercises
+from fitbuddy.utils.config import config as app_config
 
-FILES = ["eval_data/results_baseline.csv", "eval_data/results_guard.csv", "eval_data/results_guard_v2.csv"]
+FILES = app_config["eval"]["rescore_files"]
 INJURY_GROUPS = ["plan", "ask_unsafe", "safe_detail"]
 
 for path in FILES:

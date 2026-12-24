@@ -213,6 +213,7 @@ fitbuddy/
 ├── README.md
 ├── requirements.txt
 ├── pyproject.toml          # Package settings: name, dependencies, pytest and ruff config
+├── config.yaml             # Model, embeddings, store, search k, file paths
 ├── .env                    # Not committed: OPENAI_API_KEY (and LangSmith keys, if used)
 │
 ├── data/
@@ -228,6 +229,7 @@ fitbuddy/
 │   ├── vectordb/vector_store.py   # Exercise files → Chroma (kb_db/), one document per file
 │   ├── agents/tools.py     # search_exercises, get_exercise, calculate, log_workout
 │   ├── guardrails/injury_check.py # The same-sentence unsafe rule, used by the guard and the evaluation
+│   ├── utils/config.py     # Reads config.yaml
 │   └── graph/
 │       ├── storage.py      # SqliteSaver on fitbuddy.db, config_for(user_id)
 │       └── chat_graph.py   # State, system message, chat node, router, injury guard, graph
@@ -264,7 +266,7 @@ python -m pip install -e ".[dev]"
 
 The second line installs the project itself as the `fitbuddy` package, plus the developer tools (`pytest`, `ruff`). The `-e` means your edits take effect without reinstalling. Run every command from the project root.
 
-2. Create a `.env` file with your `OPENAI_API_KEY`.
+2. Create a `.env` file with your `OPENAI_API_KEY`. Settings such as the model, search `k` and file paths are in `config.yaml`.
 
 3. Build the exercise store (one embedding call):
 

@@ -1,7 +1,8 @@
 from langgraph.checkpoint.sqlite import SqliteSaver
 import sqlite3
+from fitbuddy.utils.config import config as app_config
 
-DB_PATH = "fitbuddy.db"
+DB_PATH = app_config["storage"]["db_path"]
 
 conn = sqlite3.connect(DB_PATH, check_same_thread = False)
 
